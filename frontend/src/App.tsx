@@ -1,10 +1,16 @@
 import { Outlet, Route, Routes, useNavigate } from 'react-router'
+import { Toaster } from '@/components/ui/toast'
+import { useAuth } from './auth/AuthContext'
+import { can, hasRole } from './auth/permissions'
+import { RequireAuth } from './auth/RequireAuth'
+import { useExpiredSession } from './auth/useExpiredSession'
 import { NavBar } from './components/NavBar'
 import { IssueEditPage } from './pages/IssueEditPage'
 import { IssueListPage } from './pages/IssueListPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { SignInPage } from './pages/SignInPage'
 
-// Display the header and navigation on every page
+// Display the BugHive header and navigation on every page.
 function Layout() {
   return (
     <>
@@ -20,25 +26,56 @@ function Layout() {
           <NavBar />
         </div>
       </header>
+
       <main className="mx-auto max-w-4xl p-4">
         <Outlet />
       </main>
+
+      <Toaster />
     </>
   )
 }
 
-// Navigate to the edit page when someone clicks View
+// Connect the issue list to navigation, user roles, and session handling.
 function ListRoute() {
   const navigate = useNavigate()
-  return <IssueListPage onSelect={(id) => navigate(`/edit/${id}`)} />
+  const auth = useAuth()
+  const handleExpired = useExpiredSession()
+
+  // Get the current user's role if they are signed in.
+  const role = auth.status === 'signed-in' ? auth.user.role : undefined
+
+  return (
+    <>
+      {/* Explain why accounts without a role cannot change issues. */}
+      {!hasRole(role) && (
+        <p className="mb-4 rounded-md border p-3 text-sm text-muted-foreground">
+          You are signed in, but your account has no role yet, so you can look but not change anything.
+        </p>
+      )}
+
+      <IssueListPage
+        onSelect={(id) => navigate(`/edit/${id}`)}
+        onUnauthorized={handleExpired}
+        canCreate={can(role, 'issue:create')}
+        canChangeStatus={hasRole(role)}
+        canDelete={can(role, 'issue:delete')}
+      />
+    </>
+  )
 }
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<ListRoute />} />
-        <Route path="edit/:id" element={<IssueEditPage />} />
+        <Route path="sign-in" element={<SignInPage />} />
+
+        <Route element={<RequireAuth />}>
+          <Route index element={<ListRoute />} />
+          <Route path="edit/:id" element={<IssueEditPage />} />
+        </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -591,3 +591,33 @@ All five browser tests passed.
 - **Restored:** Changed the validation message back to "title is required" after testing.
 
 **Status:** Passed.
+
+## Lab 06-04 — Role Permission Differences
+
+### Technical Manager (Tia Tech)
+
+- **Sign-in:** Successful.
+- **Add issue form:** Visible.
+- **Status dropdowns:** Visible.
+- **Delete buttons:** Hidden.
+- **Reason:** My backend permission chart gives the technicalManager role `issue:create` and `issue:assign`, but not `issue:delete`.
+- **Difference from lab example:** The professor's example allows Technical Managers to delete issues, but my existing Module 5 permission chart does not.
+- **Result:** The frontend correctly follows my backend's permission chart.
+
+### Part 1 Automated Test Results
+
+- **Command:** `npm test`
+- **Result:** 116 tests passed, 1 failed.
+- **Test files:** 12 passed, 1 failed (13 total).
+- **Failed test:** A Technical Manager sees the add form, Status dropdowns, and Delete buttons.
+- **Reason:** My Module 5 backend permission chart does not grant `issue:delete` to the technicalManager role.
+- **Conclusion:** The frontend correctly follows my existing backend permissions. This differs from the professor's example permission chart.
+
+### Lab 06-04 — Part 1 Final Checks
+
+- Vitest: 116 passed, 1 failed (117 total).
+- Known failure: The provided App.test.tsx expects a Technical Manager to see Delete buttons, but the backend permissions do not allow issue deletion for this role.
+- TypeScript: Passed with no errors.
+- Manual account tests: Completed for all six roles/accounts.
+- Refresh test: A signed-in user remained signed in after refreshing.
+- Expired-session test: Removing the session cookie redirected the user to the sign-in page.
