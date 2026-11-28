@@ -621,3 +621,12 @@ All five browser tests passed.
 - Manual account tests: Completed for all six roles/accounts.
 - Refresh test: A signed-in user remained signed in after refreshing.
 - Expired-session test: Removing the session cookie redirected the user to the sign-in page.
+
+### Lab 06-04 — Part 2 Search Tests
+
+- Vitest: 140 passed, 1 failed (141 total).
+- All 21 search.test.tsx tests passed.
+- All 3 new Search route tests passed.
+- Known failure: Technical Manager Delete permission differs from the professor's expected permissions.
+- TypeScript: Passed with no errors.
+- Search, filters, sorting, and pagination worked during initial browser testing.

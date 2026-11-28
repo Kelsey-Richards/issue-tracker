@@ -9,6 +9,8 @@ import { IssueEditPage } from './pages/IssueEditPage'
 import { IssueListPage } from './pages/IssueListPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SignInPage } from './pages/SignInPage'
+import { SearchPage } from './pages/SearchPage'
+
 
 // Display the BugHive header and navigation on every page.
 function Layout() {
@@ -65,6 +67,19 @@ function ListRoute() {
   )
 }
 
+// Connect the Search page to navigation and session handling.
+function SearchRoute() {
+  const navigate = useNavigate()
+  const handleExpired = useExpiredSession()
+
+  return (
+    <SearchPage
+      onSelect={(id) => navigate(`/edit/${id}`)}
+      onUnauthorized={handleExpired}
+    />
+  )
+}
+
 export default function App() {
   return (
     <Routes>
@@ -73,6 +88,7 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route index element={<ListRoute />} />
+          <Route path="search" element={<SearchRoute />} />
           <Route path="edit/:id" element={<IssueEditPage />} />
         </Route>
 

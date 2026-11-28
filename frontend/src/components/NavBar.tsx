@@ -1,3 +1,4 @@
+
 import { NavLink, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -36,6 +37,13 @@ export function NavBar() {
         </NavLink>
       )}
 
+      {/* Show the Search link to signed-in users. */}
+      {auth.status === 'signed-in' && (
+        <NavLink to="/search" className={linkClass}>
+          Search
+        </NavLink>
+      )}
+
       {auth.status === 'signed-in' && (
         <span className="px-2 text-sm text-muted-foreground">
           {auth.user.name}
@@ -64,3 +72,4 @@ export function NavBar() {
     </nav>
   )
 }
+
