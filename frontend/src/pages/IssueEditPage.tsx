@@ -4,6 +4,7 @@ import { ApiError, getIssue, updateIssue } from '../api'
 import type { IssueDraft } from '../api'
 import { AddIssueForm } from '../components/AddIssueForm'
 import type { Issue } from '../types'
+import { useExpiredSession } from '../auth/useExpiredSession'
 
 type LoadState =
   | { kind: 'loading' }
@@ -13,6 +14,7 @@ type LoadState =
 export function IssueEditPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const handleExpired = useExpiredSession()
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
 
   // Load the issue using the ID from the page address
@@ -28,6 +30,11 @@ export function IssueEditPage() {
         if (!ignore) setState({ kind: 'loaded', issue })
       } catch (err) {
         if (ignore) return
+        // If the session expired, send the user back to sign-in.
+        if (err instanceof ApiError && err.status === 401) {
+          void handleExpired()
+          return
+        }
         setState({
           kind: 'error',
           message: err instanceof ApiError
@@ -42,7 +49,7 @@ export function IssueEditPage() {
     return () => {
       ignore = true
     }
-  }, [id])
+  }, [id, handleExpired])
 
   // Save changes to the API, then return to the issue list
   async function handleSave(draft: IssueDraft) {

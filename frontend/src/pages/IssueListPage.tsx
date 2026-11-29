@@ -1,10 +1,13 @@
+
 import { useEffect, useState } from 'react'
 import { ApiError, createIssue, deleteIssue, listIssues, setStatus } from '../api'
 import type { IssueDraft } from '../api'
 import { AddIssueForm } from '../components/AddIssueForm'
 import { IssueList } from '../components/IssueList'
+import { notify } from '../lib/notify'
 import type { Issue, Status } from '../types'
 
+// Track whether issues are loading, failed, or loaded successfully.
 type LoadState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
@@ -14,34 +17,59 @@ type LoadState =
 const alertClass =
   'rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive'
 
+// Get a friendly error message from the API.
 function messageFor(err: unknown): string {
   return err instanceof ApiError ? err.message : 'Could not reach the server'
 }
 
+// These props control what the signed-in user is allowed to do.
 type IssueListPageProps = {
   onSelect?: (id: string) => void
+  onUnauthorized?: () => void
+  canCreate?: boolean
+  canChangeStatus?: boolean
+  canDelete?: boolean
 }
 
-export function IssueListPage({ onSelect }: IssueListPageProps) {
+export function IssueListPage({
+  onSelect,
+  onUnauthorized,
+  canCreate = true,
+  canChangeStatus = true,
+  canDelete = true,
+}: IssueListPageProps) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
   const [actionError, setActionError] = useState<string | null>(null)
 
+  // Load issues from the API when the page opens.
   useEffect(() => {
     let ignore = false
+
     const load = async () => {
       try {
         const issues = await listIssues()
         if (!ignore) setState({ kind: 'loaded', issues })
       } catch (err) {
-        if (!ignore) setState({ kind: 'error', message: messageFor(err) })
+        if (ignore) return
+
+        // Send users back to sign-in if their session expired.
+        if (err instanceof ApiError && err.status === 401 && onUnauthorized) {
+          onUnauthorized()
+          return
+        }
+
+        setState({ kind: 'error', message: messageFor(err) })
       }
     }
+
     load()
+
     return () => {
       ignore = true
     }
-  }, [])
+  }, [onUnauthorized])
 
+  // Update the issue list without reloading the whole page.
   function replaceIssues(change: (issues: Issue[]) => Issue[]) {
     setState((current) =>
       current.kind === 'loaded'
@@ -50,45 +78,79 @@ export function IssueListPage({ onSelect }: IssueListPageProps) {
     )
   }
 
+  // Handle API errors when changing or deleting issues.
+  function failAction(err: unknown) {
+    if (err instanceof ApiError && err.status === 401 && onUnauthorized) {
+      onUnauthorized()
+      return
+    }
+
+    setActionError(messageFor(err))
+  }
+
+  // Create a new issue and add it to the list.
   async function handleAdd(draft: IssueDraft) {
     const created = await createIssue(draft)
     replaceIssues((issues) => [...issues, created])
+    notify('Issue added')
   }
 
+  // Change an issue's status.
   async function handleStatusChange(id: string, status: Status) {
     setActionError(null)
+
     try {
       const updated = await setStatus(id, status)
-      replaceIssues((issues) => issues.map((i) => (i._id === id ? updated : i)))
+      replaceIssues((issues) =>
+        issues.map((i) => (i._id === id ? updated : i)),
+      )
+      notify('Status updated')
     } catch (err) {
-      setActionError(messageFor(err))
+      failAction(err)
     }
   }
 
+  // Delete an issue after the user confirms.
   async function handleDelete(id: string) {
     setActionError(null)
+
     try {
       await deleteIssue(id)
       replaceIssues((issues) => issues.filter((i) => i._id !== id))
+      notify('Issue deleted')
     } catch (err) {
-      setActionError(messageFor(err))
+      failAction(err)
     }
   }
 
+  // Show a loading message while waiting for the API.
   if (state.kind === 'loading') {
-    return <p role="status" className="text-sm text-muted-foreground">Loading issues…</p>
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Loading issues…
+      </p>
+    )
   }
 
+  // Show an error if the issues could not be loaded.
   if (state.kind === 'error') {
-    return <p role="alert" className={alertClass}>{state.message}</p>
+    return (
+      <p role="alert" className={alertClass}>
+        {state.message}
+      </p>
+    )
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <AddIssueForm onAdd={handleAdd} />
+      {/* Only show the Add issue form if the role allows it. */}
+      {canCreate && <AddIssueForm onAdd={handleAdd} />}
 
+      {/* Display errors from failed actions. */}
       {actionError && (
-        <p role="alert" className={alertClass}>{actionError}</p>
+        <p role="alert" className={alertClass}>
+          {actionError}
+        </p>
       )}
 
       {state.issues.length === 0 ? (
@@ -99,8 +161,8 @@ export function IssueListPage({ onSelect }: IssueListPageProps) {
         <IssueList
           issues={state.issues}
           onSelect={onSelect}
-          onStatusChange={handleStatusChange}
-          onDelete={handleDelete}
+          onStatusChange={canChangeStatus ? handleStatusChange : undefined}
+          onDelete={canDelete ? handleDelete : undefined}
         />
       )}
     </div>

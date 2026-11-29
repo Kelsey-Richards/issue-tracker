@@ -74,6 +74,29 @@ export function listIssues(): Promise<Issue[]> {
   return getJson("/issues", z.array(issueSchema));
 }
 
+export type SearchParams = {
+  q?: string;
+  status?: Status;
+  priority?: Issue["priority"];
+  sort?: "createdOn" | "-createdOn";
+  page?: number;
+  limit?: number;
+};
+
+// Build the search URL using only the filters provided.
+export function searchIssues(params: SearchParams): Promise<Issue[]> {
+  const query = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      query.set(key, String(value));
+    }
+  }
+
+  const text = query.toString();
+  return getJson(text ? `/issues?${text}` : "/issues", z.array(issueSchema));
+}
+
 // Get one issue using its MongoDB ID.
 export function getIssue(id: string): Promise<Issue> {
   return getJson(`/issues/${id}`, issueSchema);

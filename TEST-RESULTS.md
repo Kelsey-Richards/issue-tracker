@@ -591,3 +591,197 @@ All five browser tests passed.
 - **Restored:** Changed the validation message back to "title is required" after testing.
 
 **Status:** Passed.
+
+## Lab 06-04 — Role Permission Differences
+
+### Technical Manager (Tia Tech)
+
+- **Sign-in:** Successful.
+- **Add issue form:** Visible.
+- **Status dropdowns:** Visible.
+- **Delete buttons:** Hidden.
+- **Reason:** My backend permission chart gives the technicalManager role `issue:create` and `issue:assign`, but not `issue:delete`.
+- **Difference from lab example:** The professor's example allows Technical Managers to delete issues, but my existing Module 5 permission chart does not.
+- **Result:** The frontend correctly follows my backend's permission chart.
+
+### Part 1 Automated Test Results
+
+- **Command:** `npm test`
+- **Result:** 116 tests passed, 1 failed.
+- **Test files:** 12 passed, 1 failed (13 total).
+- **Failed test:** A Technical Manager sees the add form, Status dropdowns, and Delete buttons.
+- **Reason:** My Module 5 backend permission chart does not grant `issue:delete` to the technicalManager role.
+- **Conclusion:** The frontend correctly follows my existing backend permissions. This differs from the professor's example permission chart.
+
+### Lab 06-04 — Part 1 Final Checks
+
+- Vitest: 116 passed, 1 failed (117 total).
+- Known failure: The provided App.test.tsx expects a Technical Manager to see Delete buttons, but the backend permissions do not allow issue deletion for this role.
+- TypeScript: Passed with no errors.
+- Manual account tests: Completed for all six roles/accounts.
+- Refresh test: A signed-in user remained signed in after refreshing.
+- Expired-session test: Removing the session cookie redirected the user to the sign-in page.
+
+### Lab 06-04 — Part 2 Search Tests
+
+- Vitest: 140 passed, 1 failed (141 total).
+- All 21 search.test.tsx tests passed.
+- All 3 new Search route tests passed.
+- Known failure: Technical Manager Delete permission differs from the professor's expected permissions.
+- TypeScript: Passed with no errors.
+- Search, filters, sorting, and pagination worked during initial browser testing.
+
+### Lab 06-04 — Step 15: Break It on Purpose
+
+1. Removed the signed-out redirect from RequireAuth.tsx.
+   Result: 137 passed, 4 failed.
+   Three new failures involved protected Issues, Edit, and Search routes.
+   The fourth was the existing Technical Manager permission mismatch.
+   Restored original code: Yes.
+
+2. Added issue:delete to the Developer role.
+   Result: 139 passed, 2 failed.
+   The Developer test failed because Delete buttons became visible.
+   The other failure was the existing Technical Manager permission mismatch.
+   Restored original code: Yes.
+
+3. Removed authClient.signOut() from useExpiredSession.ts.
+   Result: 139 passed, 2 failed.
+   The expired-session redirect test failed.
+   The other failure was the known Technical Manager mismatch.
+   Restored original code: Yes.
+
+4. Removed the signed-in redirect from SignInPage.tsx.
+   Result: 136 passed, 5 failed.
+   Four additional sign-in tests failed because users were not redirected.
+   The other failure was the known Technical Manager mismatch.
+   Restored original code: Yes.
+
+5. Removed notify('Issue added') from IssueListPage.tsx.
+   Result: 139 passed, 2 failed.
+   The issue-added notification test failed.
+   The other failure was the known Technical Manager mismatch.
+   Restored original code: Yes.
+
+6. Removed the 401 unauthorized handling from IssueListPage.tsx.
+   Result: 139 passed, 2 failed.
+   One additional test failed because the page showed "Sign in required"
+   instead of redirecting to Sign in.
+   The other failure was the known Technical Manager mismatch.
+   Restored original code: Yes.
+
+7. Changed hasRole() to always return true.
+   Result: 137 passed, 4 failed.
+   Three additional tests failed because unknown roles were
+   incorrectly treated as recognized roles.
+   The other failure was the known Technical Manager mismatch.
+   Restored original code: Yes.
+
+8. Removed the page reset when search filters change.
+   Result: 139 passed, 2 failed.
+   One additional search test failed because changing a filter
+   did not return the user to Page 1.
+   The other failure was the known Technical Manager mismatch.
+   Restored original code: Yes.
+9. Removed the `if (!ignore)` check from SearchPage.tsx.
+   Result: 140 passed, 1 failed (141 total).
+   No additional tests failed. The automated tests did not catch the potential problem of older search responses arriving after newer ones.
+   The one failure was the known Technical Manager permission mismatch.
+   Restored original code: Yes.
+
+10. Changed `statusOrAny()` to accept invalid status values.
+    Result: 139 passed, 2 failed (141 total).
+    The test "ignores nonsense in the address instead of breaking" failed because invalid status values were no longer rejected.
+    The other failure was the known Technical Manager permission mismatch.
+    Restored original code: Yes.
+
+11. Removed the `disabled` property from the Next button in SearchPage.tsx.
+    Result: 139 passed, 2 failed (141 total).
+    The test "switches Next off when the last page has fewer issues than a full page" failed because the Next button remained enabled.
+    The other failure was the known Technical Manager permission mismatch.
+    Restored original code: Yes.
+
+### Final Verification — Lab 06-04
+
+- Frontend tests: 140 passed, 1 failed (141 total).
+- Known failure: Technical Manager Delete-button test does not match the backend permission rules.
+- Frontend TypeScript check: Passed with no errors.
+- Frontend production build: Passed.
+- Backend TypeScript build: Passed.
+- Production sign-in page: Loaded and refreshed successfully.
+- Production Search page: Loaded and refreshed successfully.
+- Git status: Only TEST-RESULTS.md modified.
+- All 11 intentional break exercises completed and original code restored.
+
+## Lab 06-04 — Additional Testing Results
+
+### Six-Person Role Checks
+
+The six test accounts were previously configured and tested in Lab 05-03. The Lab 06-04 browser checks and automated tests confirmed the following behavior.
+
+| Account                 | Verified Result                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Tia — Technical Manager | Can see the Add Issue form and Status dropdowns. Delete buttons are hidden because the backend does not grant this role issue:delete.     |
+| Eve — Developer         | Can add issues and use Status dropdowns. Delete buttons are hidden.                                                                       |
+| Bo — Business Analyst   | Can change issue statuses but cannot delete issues.                                                                                       |
+| Quinn — Quality Analyst | Account and role were verified during earlier permission testing. Individual Lab 06-04 screen controls were not documented.               |
+| Pat — Product Manager   | Account and role were verified during earlier permission testing. Individual Lab 06-04 screen controls were not documented.               |
+| Nate — No Project Role  | Can view issues but cannot use editing controls. The application displays an explanation that the account has no recognized project role. |
+
+The automated role tests passed except for the Technical Manager Delete-button test. This mismatch comes from the existing Module 5 backend permission rules.
+
+### Server Permission Refusals
+
+Earlier backend permission testing confirmed these refusals:
+
+1. **Developer (Eve) attempted to close an issue.**
+   - Actual response: 403 Forbidden.
+   - Result: The server refused the unauthorized action.
+
+2. **Product Manager (Pat) attempted to delete an issue.**
+   - Actual response: 403 Forbidden.
+   - Result: The server refused the unauthorized action.
+
+Both were recorded in the Lab 05-03 permission tests. The exact response-body messages were not saved, so only the confirmed HTTP responses are reported.
+
+### Expired-Session Testing
+
+- Signed in successfully using an existing test account.
+- Removed the session cookie to simulate an expired session.
+- The application redirected to the Sign-in page.
+- The automated test also confirmed that receiving HTTP 401 triggers the sign-in behavior.
+- Result: PASS.
+
+### Google Sign-In Testing
+
+- Clicked the "Sign in with Google" button.
+- Expected: Redirect to Google for authentication.
+- Actual: Nothing visibly happened after clicking.
+- No Google authentication page appeared.
+- The automated test for starting Google sign-in passed, but actual Google authentication did not succeed in the browser.
+- Result: NOT WORKING during manual testing.
+
+### Search, Filter, Sort, and Pagination Testing
+
+| Check                                   | Recorded Result                                                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search without filters                  | Search functionality worked during browser testing. Automated tests passed.                                                                             |
+| Search by keyword                       | Search functionality worked during browser testing. Automated keyword-search tests passed.                                                              |
+| Change status filter                    | Filtering worked during browser testing, and automated URL-parameter tests passed.                                                                      |
+| Pagination and filter reset             | Pagination worked during browser testing. Automated testing confirmed that changing filters resets to Page 1.                                           |
+| Refresh a filtered Search page          | The production Search page loaded and refreshed successfully at `/search?status=open`.                                                                  |
+| Open a Search URL with existing filters | Automated testing confirmed that search filters are read from the URL. Opening a copied URL in a separate browser tab was not independently documented. |
+| Invalid URL parameters                  | Automated testing confirmed that invalid parameters are handled safely. A separate manual browser check was not documented.                             |
+
+The automated Search tests passed: 21 out of 21.
+
+### Final Results
+
+- Frontend automated tests: 140 passed, 1 failed (141 total).
+- Known failure: Technical Manager Delete-button expectation does not match the existing backend permission chart.
+- Frontend TypeScript check: Passed.
+- Frontend production build: Passed.
+- Backend TypeScript build: Passed.
+- Production Sign-in and Search pages: Loaded and refreshed successfully.
+- All 11 intentional Break It on Purpose exercises were completed.
+- All temporary code changes were restored.
