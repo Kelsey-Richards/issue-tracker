@@ -73,6 +73,9 @@ export function DashboardPage({ onUnauthorized }: DashboardPageProps) {
           aria-label="Loading issues"
           className="flex flex-col gap-3"
         >
+          <p className="text-sm text-muted-foreground">
+            Loading issues...
+          </p>
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
