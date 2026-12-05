@@ -10,6 +10,7 @@ import { IssueListPage } from './pages/IssueListPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SignInPage } from './pages/SignInPage'
 import { SearchPage } from './pages/SearchPage'
+import { BoardPage } from './pages/Boardpage'
 
 
 // Display the BugHive header and navigation on every page.
@@ -80,6 +81,16 @@ function SearchRoute() {
   )
 }
 
+function BoardRoute() {
+  const navigate = useNavigate()
+  const auth = useAuth()
+  const role = auth.status === 'signed-in' ? auth.user.role : undefined
+
+  return (
+    <BoardPage onSelect={(id) => navigate(`/edit/${id}`)} canChangeStatus={hasRole(role)} />
+  )
+}
+
 export default function App() {
   return (
     <Routes>
@@ -90,6 +101,7 @@ export default function App() {
           <Route index element={<ListRoute />} />
           <Route path="search" element={<SearchRoute />} />
           <Route path="edit/:id" element={<IssueEditPage />} />
+          <Route path="board" element={<BoardRoute />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
