@@ -44,6 +44,13 @@ export function NavBar() {
         </NavLink>
       )}
 
+      {/* Show the Dashboard link to signed-in users. */}
+      {auth.status === 'signed-in' && (
+        <NavLink to="/dashboard" className={linkClass}>
+          Dashboard
+        </NavLink>
+      )}
+
       {auth.status === 'signed-in' && (
         <NavLink to="/board" className={linkClass}>
           Board

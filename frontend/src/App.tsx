@@ -11,6 +11,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { SignInPage } from './pages/SignInPage'
 import { SearchPage } from './pages/SearchPage'
 import { BoardPage } from './pages/Boardpage'
+import { DashboardPage } from './pages/DashboardPage'
 
 
 // Display the BugHive header and navigation on every page.
@@ -89,6 +90,11 @@ function BoardRoute() {
   return (
     <BoardPage onSelect={(id) => navigate(`/edit/${id}`)} canChangeStatus={hasRole(role)} />
   )
+// Connect the Dashboard page to session handling.
+function DashboardRoute() {
+  const handleExpired = useExpiredSession()
+
+  return <DashboardPage onUnauthorized={handleExpired} />
 }
 
 export default function App() {
@@ -100,6 +106,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route index element={<ListRoute />} />
           <Route path="search" element={<SearchRoute />} />
+          <Route path="dashboard" element={<DashboardRoute />} />
           <Route path="edit/:id" element={<IssueEditPage />} />
           <Route path="board" element={<BoardRoute />} />
         </Route>
