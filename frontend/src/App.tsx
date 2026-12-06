@@ -90,6 +90,7 @@ function BoardRoute() {
   return (
     <BoardPage onSelect={(id) => navigate(`/edit/${id}`)} canChangeStatus={hasRole(role)} />
   )
+}
 // Connect the Dashboard page to session handling.
 function DashboardRoute() {
   const handleExpired = useExpiredSession()
