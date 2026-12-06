@@ -10,6 +10,7 @@ import { IssueListPage } from './pages/IssueListPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SignInPage } from './pages/SignInPage'
 import { SearchPage } from './pages/SearchPage'
+import { BoardPage } from './pages/Boardpage'
 import { DashboardPage } from './pages/DashboardPage'
 
 
@@ -81,6 +82,14 @@ function SearchRoute() {
   )
 }
 
+function BoardRoute() {
+  const navigate = useNavigate()
+  const auth = useAuth()
+  const role = auth.status === 'signed-in' ? auth.user.role : undefined
+
+  return (
+    <BoardPage onSelect={(id) => navigate(`/edit/${id}`)} canChangeStatus={hasRole(role)} />
+  )
 // Connect the Dashboard page to session handling.
 function DashboardRoute() {
   const handleExpired = useExpiredSession()
@@ -99,6 +108,7 @@ export default function App() {
           <Route path="search" element={<SearchRoute />} />
           <Route path="dashboard" element={<DashboardRoute />} />
           <Route path="edit/:id" element={<IssueEditPage />} />
+          <Route path="board" element={<BoardRoute />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

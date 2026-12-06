@@ -97,6 +97,10 @@ export function searchIssues(params: SearchParams): Promise<Issue[]> {
   return getJson(text ? `/issues?${text}` : "/issues", z.array(issueSchema));
 }
 
+export function listBoardIssues(): Promise<Issue[]> {
+  return getJson("/issues?limit=50", z.array(issueSchema));
+}
+
 // Get one issue using its MongoDB ID.
 export function getIssue(id: string): Promise<Issue> {
   return getJson(`/issues/${id}`, issueSchema);
