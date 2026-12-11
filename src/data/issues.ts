@@ -8,6 +8,13 @@ export interface IssueUserRef {
 export interface Issue {
   title: string;
   description: string;
+  // Stores the accepted AI summary without changing the original description
+  aiSummary?: {
+    summary: string;
+    keyPoints: string[];
+    acceptedBy: IssueUserRef;
+    acceptedAt: Date;
+  };
   status: "open" | "in-progress" | "closed";
   priority: "low" | "medium" | "high";
 

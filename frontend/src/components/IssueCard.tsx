@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { IssueSummary } from './IssueSummary'
 import type { Issue, Status } from '../types'
 
 type IssueCardProps = {
@@ -38,6 +39,9 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
           <p className="text-sm text-muted-foreground">
             Reported by {issue.author.fullName}
           </p>
+
+          {/* Show saved summaries and allow users to request new ones. */}
+          <IssueSummary key={issue._id} issue={issue} />
 
           <div className="flex flex-wrap items-center gap-2">
             {onSelect && (
@@ -109,4 +113,3 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
     </article>
   )
 }
-

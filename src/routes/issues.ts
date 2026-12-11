@@ -48,6 +48,15 @@ import {
   canDeleteComment,
 } from "../issueRules.js";
 import { requireAssignableUser } from "../middleware/requireAssignableUser.js";
+import {
+  suggestSummary,
+  acceptSummary,
+} from "../controllers/summarizerController.js";
+
+import {
+  summarizerInputSchema,
+  summarizerSuggestionSchema,
+} from "../schemas/summarizerSchemas.js";
 
 // Closing an issue requires its own role permission
 function onlyWhenClosing(check: RequestHandler): RequestHandler {
@@ -187,6 +196,25 @@ issuesRouter.get(
   "/:id/time-log/summary",
   validateParams(timeLogParamsSchema),
   getTimeLogSummary,
+);
+
+// Generate an AI summary without saving it.
+issuesRouter.post(
+  "/:id/summarize",
+  requirePermission("issue", "summarize"),
+  validateParams(summarizerInputSchema),
+  loadIssue,
+  suggestSummary,
+);
+
+// Save the AI summary after the user accepts it.
+issuesRouter.patch(
+  "/:id/summary",
+  requirePermission("issue", "summarize"),
+  validateParams(summarizerInputSchema),
+  validateBody(summarizerSuggestionSchema),
+  loadIssue,
+  acceptSummary,
 );
 
 export default issuesRouter;
