@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { issueSchema } from "./types";
-import type { Issue, Status } from "./types";
+import { issueSchema, summarySuggestionSchema, aiSummarySchema } from "./types";
+import type { Issue, Status, SummarySuggestion, AiSummary } from "./types";
 import type { CreateIssueInput } from "./schemas/issueForm";
 
 type FieldProblem = { path: string; message: string };
@@ -131,4 +131,29 @@ export function setStatus(id: string, status: Status): Promise<Issue> {
 // Delete an issue from the database.
 export async function deleteIssue(id: string): Promise<void> {
   await send(`/issues/${id}`, { method: "DELETE" });
+}
+
+// Ask the AI to summarize an issue without saving it.
+export async function suggestSummary(id: string): Promise<SummarySuggestion> {
+  const result = await getJson(
+    `/issues/${id}/summarize`,
+    z.object({ suggestion: summarySuggestionSchema }),
+    { method: "POST" },
+  );
+
+  return result.suggestion;
+}
+
+// Save the summary after the user accepts it.
+export async function acceptSummary(
+  id: string,
+  suggestion: SummarySuggestion,
+): Promise<AiSummary> {
+  const result = await getJson(
+    `/issues/${id}/summary`,
+    z.object({ aiSummary: aiSummarySchema }),
+    withBody("PATCH", suggestion),
+  );
+
+  return result.aiSummary;
 }

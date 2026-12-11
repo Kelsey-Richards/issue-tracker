@@ -1,0 +1,170 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { ApiError, suggestSummary, acceptSummary } from '../api'
+import { useAuth } from '../auth/AuthContext'
+import { can } from '../auth/permissions'
+import type { Issue, SummarySuggestion, AiSummary } from '../types'
+
+type IssueSummaryProps = {
+  issue: Issue
+}
+
+export function IssueSummary({ issue }: IssueSummaryProps) {
+  const auth = useAuth()
+  const [suggestion, setSuggestion] = useState<SummarySuggestion | null>(null)
+  const [savedSummary, setSavedSummary] = useState<AiSummary | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const canSummarize =
+    auth.status === 'signed-in' &&
+    can(auth.user.role, 'issue:summarize')
+
+  const currentSummary = savedSummary ?? issue.aiSummary
+
+  // Ask the AI for a suggestion without saving it.
+  async function handleSummarize() {
+    setLoading(true)
+    setError(null)
+    setSuggestion(null)
+
+    try {
+      const result = await suggestSummary(issue._id)
+      setSuggestion(result)
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not generate a summary. Please try again.',
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Save the suggestion only after the user accepts it.
+  async function handleAccept() {
+    if (!suggestion) return
+
+    setSaving(true)
+    setError(null)
+
+    try {
+      const result = await acceptSummary(issue._id, suggestion)
+      setSavedSummary(result)
+      setSuggestion(null)
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not save the summary. Please try again.',
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Discard the suggestion without changing the issue.
+  function handleCancel() {
+    setSuggestion(null)
+    setError(null)
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      {currentSummary && (
+        <div className="rounded-md border bg-muted/30 p-3">
+          <h4 className="font-medium">AI Summary</h4>
+
+          <p className="mt-2 text-sm">{currentSummary.summary}</p>
+
+          {currentSummary.keyPoints.length > 0 && (
+            <ul className="mt-2 list-disc pl-5 text-sm">
+              {currentSummary.keyPoints.map((point, index) => (
+                <li key={index}>{point}</li>
+              ))}
+            </ul>
+          )}
+
+          <p className="mt-2 text-xs text-muted-foreground">
+            Accepted by {currentSummary.acceptedBy.fullName}
+          </p>
+        </div>
+      )}
+
+      {canSummarize && !suggestion && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={loading || saving}
+          onClick={handleSummarize}
+        >
+          {loading
+            ? 'Generating summary...'
+            : currentSummary
+              ? 'Generate new summary'
+              : 'Summarize with AI'}
+        </Button>
+      )}
+
+      {loading && (
+        <p role="status" className="text-sm text-muted-foreground">
+          The AI is reading this issue.
+        </p>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
+      )}
+
+      {suggestion && canSummarize && (
+        <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3">
+          <h4 className="font-medium">AI suggested summary</h4>
+
+          <p className="text-sm">{suggestion.summary}</p>
+
+          {suggestion.keyPoints.length > 0 && (
+            <ul className="list-disc pl-5 text-sm">
+              {suggestion.keyPoints.map((point, index) => (
+                <li key={index}>{point}</li>
+              ))}
+            </ul>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            Review this suggestion before saving it.
+            Nothing has been saved yet.
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={saving}
+              onClick={handleAccept}
+            >
+              {saving ? 'Saving...' : 'Accept'}
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={handleCancel}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
