@@ -72,22 +72,27 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-3">
       {currentSummary && (
-        <div className="rounded-md border bg-muted/30 p-3">
-          <h4 className="font-medium">AI Summary</h4>
+        <div className="rounded-lg border border-secondary/40 bg-accent p-4">
+          <h4 className="flex items-center gap-2 font-semibold text-accent-foreground">
+            <span aria-hidden="true">✦</span>
+            AI Summary
+          </h4>
 
-          <p className="mt-2 text-sm">{currentSummary.summary}</p>
+          <p className="mt-3 break-words text-sm leading-relaxed">
+            {currentSummary.summary}
+          </p>
 
           {currentSummary.keyPoints.length > 0 && (
-            <ul className="mt-2 list-disc pl-5 text-sm">
+            <ul className="mt-3 list-disc space-y-1 break-words pl-5 text-sm leading-relaxed">
               {currentSummary.keyPoints.map((point, index) => (
                 <li key={index}>{point}</li>
               ))}
             </ul>
           )}
 
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="mt-3 border-t border-secondary/30 pt-3 text-xs text-accent-foreground">
             Accepted by {currentSummary.acceptedBy.fullName}
           </p>
         </div>
@@ -96,11 +101,13 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
       {canSummarize && !suggestion && (
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
+          className="h-auto min-h-9 whitespace-normal"
           disabled={loading || saving}
           onClick={handleSummarize}
         >
+          <span aria-hidden="true">✦</span>
           {loading
             ? 'Generating summary...'
             : currentSummary
@@ -125,20 +132,25 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
       )}
 
       {suggestion && canSummarize && (
-        <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3">
-          <h4 className="font-medium">AI suggested summary</h4>
+        <div className="flex flex-col gap-3 rounded-lg border border-secondary/40 bg-accent p-4">
+          <h4 className="flex items-center gap-2 font-semibold text-accent-foreground">
+            <span aria-hidden="true">✦</span>
+            AI suggested summary
+          </h4>
 
-          <p className="text-sm">{suggestion.summary}</p>
+          <p className="break-words text-sm leading-relaxed">
+            {suggestion.summary}
+          </p>
 
           {suggestion.keyPoints.length > 0 && (
-            <ul className="list-disc pl-5 text-sm">
+            <ul className="list-disc space-y-1 break-words pl-5 text-sm leading-relaxed">
               {suggestion.keyPoints.map((point, index) => (
                 <li key={index}>{point}</li>
               ))}
             </ul>
           )}
 
-          <p className="text-xs text-muted-foreground">
+          <p className="border-t border-secondary/30 pt-3 text-xs text-accent-foreground">
             Review this suggestion before saving it.
             Nothing has been saved yet.
           </p>

@@ -1,16 +1,27 @@
 import { NavLink, useNavigate } from 'react-router'
+import {
+  Home,
+  Bug,
+  Search,
+  LayoutDashboard,
+  Columns3,
+  ThumbsUp,
+  LogOut,
+  LogIn,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useAuth } from '../auth/AuthContext'
-import { can, hasRole } from '../auth/permissions'
+import { can } from '../auth/permissions'
 import { authClient } from '../lib/authClient'
 
+// Style the active navigation link differently.
 function linkClass({ isActive }: { isActive: boolean }) {
   return cn(
-    'rounded-md px-2 py-1 text-sm',
+    'inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
     isActive
-      ? 'bg-muted font-medium'
-      : 'text-muted-foreground hover:text-foreground',
+      ? 'bg-primary font-semibold text-primary-foreground'
+      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
   )
 }
 
@@ -24,7 +35,7 @@ function formatRole(role: string | undefined) {
     technicalManager: 'Technical Manager',
   }
 
-  return role ? labels[role] ?? 'No role yet' : 'No role yet'
+  return role ? labels[role] ?? 'no role yet' : 'no role yet'
 }
 
 // Show navigation options based on the current user's session.
@@ -41,67 +52,77 @@ export function NavBar() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4"
+      className="flex min-w-0 flex-col gap-4 border-t border-sidebar-border pt-4 lg:flex-row lg:items-center lg:justify-between"
     >
-      {auth.status === 'signed-in' && (
-        <NavLink to="/" end className={linkClass}>
-          Issues
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
+        <NavLink to="/welcome" className={linkClass}>
+          <Home className="h-4 w-4" aria-hidden="true" />
+          Home
         </NavLink>
-      )}
 
-      {/* Show the Search link to signed-in users. */}
-      {auth.status === 'signed-in' && (
-        <NavLink to="/search" className={linkClass}>
-          Search
-        </NavLink>
-      )}
+        {auth.status === 'signed-in' && (
+          <>
+            <NavLink to="/" end className={linkClass}>
+              <Bug className="h-4 w-4" aria-hidden="true" />
+              Issues
+            </NavLink>
 
-      {/* Show the Dashboard link to signed-in users. */}
-      {auth.status === 'signed-in' && (
-        <NavLink to="/dashboard" className={linkClass}>
-          Dashboard
-        </NavLink>
-      )}
+            <NavLink to="/search" className={linkClass}>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              Search
+            </NavLink>
 
-      {auth.status === 'signed-in' && (
-        <NavLink to="/board" className={linkClass}>
-          Board
-        </NavLink>
-      )}
+            <NavLink to="/dashboard" className={linkClass}>
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+              Dashboard
+            </NavLink>
 
-      {/* Show voting navigation only to users with permission. */}
-      {auth.status === 'signed-in' &&
-        can(auth.user.role, 'vote:view') && (
-          <NavLink to="/top-voted" className={linkClass}>
-            Top Voted
-          </NavLink>
+            <NavLink to="/board" className={linkClass}>
+              <Columns3 className="h-4 w-4" aria-hidden="true" />
+              Board
+            </NavLink>
+
+            {/* Show voting only to users with permission. */}
+            {can(auth.user.role, 'vote:view') && (
+              <NavLink to="/top-voted" className={linkClass}>
+                <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+                Top Voted
+              </NavLink>
+            )}
+          </>
         )}
 
-      {/* Display the signed-in user's name and formatted role. */}
-      {auth.status === 'signed-in' && (
-        <span className="px-2 text-sm text-muted-foreground">
-          {auth.user.name}
-          {hasRole(auth.user.role)
-            ? ` (${formatRole(auth.user.role)})`
-            : ' (no role yet)'}
-        </span>
-      )}
+        {auth.status === 'signed-out' && (
+          <NavLink to="/sign-in" className={linkClass}>
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            Sign in
+          </NavLink>
+        )}
+      </div>
 
+      {/* Display the signed-in user's account information. */}
       {auth.status === 'signed-in' && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleSignOut}
-        >
-          Sign out
-        </Button>
-      )}
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 break-words">
+            <p className="text-sm font-semibold">
+              {auth.user.name}
+            </p>
 
-      {auth.status === 'signed-out' && (
-        <NavLink to="/sign-in" className={linkClass}>
-          Sign in
-        </NavLink>
+            <p className="text-xs text-secondary">
+              {formatRole(auth.user.role)}
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleSignOut}
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            Sign out
+          </Button>
+        </div>
       )}
     </nav>
   )

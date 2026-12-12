@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { Navigate, useLocation, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
+import { ArrowLeft } from 'lucide-react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -11,7 +12,7 @@ import { authClient } from '../lib/authClient'
 // Check that the email and password are valid.
 const signInSchema = z.object({
   email: z.email(),
-  password: z.string().min(1),
+  password: z.string().min(1, 'Password is required'),
 })
 
 type SignInValues = z.infer<typeof signInSchema>
@@ -62,78 +63,152 @@ export function SignInPage() {
     return <Navigate to={from} replace />
   }
 
+  // Start Google sign-in and explain errors if it is unavailable.
   async function onGoogle() {
-    await authClient.signIn.social({
-      provider: 'google',
-      callbackURL: `${window.location.origin}/`,
-      errorCallbackURL: `${window.location.origin}/sign-in`,
-    })
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: `${window.location.origin}/`,
+        errorCallbackURL: `${window.location.origin}/sign-in`,
+      })
+
+      if (error) {
+        form.setError('root.server', {
+          message: 'Google sign-in is unavailable. Please sign in with your email and password.',
+        })
+      }
+    } catch {
+      form.setError('root.server', {
+        message: 'Google sign-in is unavailable. Please sign in with your email and password.',
+      })
+    }
   }
 
   return (
-    <section className="mx-auto flex max-w-sm flex-col gap-4">
-      <h2 className="text-lg font-semibold">Sign in</h2>
+    <section className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-6 py-6 sm:py-10">
+      <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
 
-      {linkProblem && (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          {linkProblem}
-        </p>
-      )}
-
-      <form onSubmit={form.handleSubmit(onValid)} noValidate>
-        <FieldGroup>
-          <Controller
-            name="email"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="sign-in-email">Email</FieldLabel>
-                <Input
-                  {...field}
-                  id="sign-in-email"
-                  type="email"
-                  autoComplete="email"
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
+        {/* Welcome users with the BugHive branding. */}
+        <div className="flex flex-col items-center gap-3 text-center">
+          <img
+            src="/bughive-logo.png"
+            alt="BugHive bee logo"
+            className="h-28 w-28 object-contain"
           />
 
-          <Controller
-            name="password"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="sign-in-password">Password</FieldLabel>
-                <Input
-                  {...field}
-                  id="sign-in-password"
-                  type="password"
-                  autoComplete="current-password"
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-
-          {form.formState.errors.root?.server?.message && (
-            <FieldError>{form.formState.errors.root.server.message}</FieldError>
-          )}
-
-          <Button type="submit" disabled={form.formState.isSubmitting}>
+          <h2 className="text-3xl font-bold text-primary">
             Sign in
-          </Button>
-        </FieldGroup>
-      </form>
+          </h2>
 
-      <Button type="button" variant="outline" onClick={onGoogle}>
-        Sign in with Google
-      </Button>
+          <p className="font-medium text-secondary">
+            Welcome back! Your hive is waiting for you.
+          </p>
+
+          <p className="text-sm text-muted-foreground">
+            Sign in to access your team's workspace.
+          </p>
+        </div>
+
+        <div className="border-t border-border" />
+
+        {linkProblem && (
+          <p
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            {linkProblem}
+          </p>
+        )}
+
+        <form onSubmit={form.handleSubmit(onValid)} noValidate>
+          <FieldGroup>
+            <Controller
+              name="email"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="sign-in-email">Email</FieldLabel>
+                  <Input
+                    {...field}
+                    id="sign-in-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Enter your email"
+                    className="h-11 bg-background"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            <Controller
+              name="password"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="sign-in-password">Password</FieldLabel>
+                  <Input
+                    {...field}
+                    id="sign-in-password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    className="h-11 bg-background"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            {form.formState.errors.root?.server?.message && (
+              <FieldError>
+                {form.formState.errors.root.server.message}
+              </FieldError>
+            )}
+
+            <Button
+              type="submit"
+              className="h-11 w-full font-semibold"
+              disabled={form.formState.isSubmitting}
+            >
+              Sign in
+            </Button>
+          </FieldGroup>
+        </form>
+
+        <div className="flex items-center gap-3">
+          <div className="flex-1 border-t border-border" />
+          <span className="text-xs text-muted-foreground">or</span>
+          <div className="flex-1 border-t border-border" />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full"
+          onClick={onGoogle}
+        >
+          Sign in with Google
+        </Button>
+
+        <Link
+          to="/welcome"
+          className="flex items-center justify-center gap-2 text-sm text-secondary hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to home
+        </Link>
+      </div>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Better software starts together.
+      </p>
     </section>
   )
 }

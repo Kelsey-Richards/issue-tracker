@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes, useNavigate } from 'react-router'
+import { Link, Outlet, Route, Routes, useNavigate } from 'react-router'
 import { Toaster } from '@/components/ui/toast'
 import { useAuth } from './auth/AuthContext'
 import { can, hasRole } from './auth/permissions'
@@ -13,26 +13,44 @@ import { SearchPage } from './pages/SearchPage'
 import { BoardPage } from './pages/Boardpage'
 import { DashboardPage } from './pages/DashboardPage'
 import { VotingPage } from './pages/VotingPage'
+import { LandingPage } from './pages/LandingPage'
 
-
-// Display the BugHive header and navigation on every page.
+// Display the BugHive branding and navigation on every page.
 function Layout() {
   return (
     <>
-      <header className="border-b">
-        <div className="mx-auto flex max-w-4xl flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-primary">BugHive</p>
-            <h1 className="text-xl font-semibold">Issue Tracker</h1>
-            <p className="text-sm text-muted-foreground">
-              Spot it. Track it. Fix it.
-            </p>
-          </div>
+      <header className="border-b border-border bg-sidebar">
+        <div className="mx-auto flex max-w-6xl min-w-0 flex-col gap-4 px-4 py-5 sm:px-6">
+          <Link
+            to="/welcome"
+            className="flex w-fit items-center gap-3"
+          >
+            <img
+              src="/bughive-logo.png"
+              alt="BugHive bee logo"
+              className="h-16 w-16 shrink-0 object-contain"
+            />
+
+            <div>
+              <p className="text-2xl font-bold tracking-tight text-primary">
+                BugHive
+              </p>
+
+              <h1 className="text-sm font-medium text-foreground">
+                Issue Tracker
+              </h1>
+
+              <p className="text-xs text-secondary sm:text-sm">
+                Spot it. Track it. Fix it.
+              </p>
+            </div>
+          </Link>
+
           <NavBar />
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl p-4">
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6">
         <Outlet />
       </main>
 
@@ -83,15 +101,20 @@ function SearchRoute() {
   )
 }
 
+// Connect the Board page to navigation and role permissions.
 function BoardRoute() {
   const navigate = useNavigate()
   const auth = useAuth()
   const role = auth.status === 'signed-in' ? auth.user.role : undefined
 
   return (
-    <BoardPage onSelect={(id) => navigate(`/edit/${id}`)} canChangeStatus={hasRole(role)} />
+    <BoardPage
+      onSelect={(id) => navigate(`/edit/${id}`)}
+      canChangeStatus={hasRole(role)}
+    />
   )
 }
+
 // Connect the Dashboard page to session handling.
 function DashboardRoute() {
   const handleExpired = useExpiredSession()
@@ -106,11 +129,11 @@ function VotingRoute() {
   return <VotingPage onUnauthorized={handleExpired} />
 }
 
-
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        <Route path="welcome" element={<LandingPage />} />
         <Route path="sign-in" element={<SignInPage />} />
 
         <Route element={<RequireAuth />}>

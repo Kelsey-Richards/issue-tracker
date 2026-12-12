@@ -15,9 +15,17 @@ export function RequireAuth() {
     )
   }
 
-  // Send signed-out users to the sign-in page.
+  // Remember the full address, including any search filters.
   if (auth.status === 'signed-out') {
-    return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
+    return (
+      <Navigate
+        to="/sign-in"
+        replace
+        state={{
+          from: location.pathname + location.search + location.hash,
+        }}
+      />
+    )
   }
 
   // Signed-in users can see the protected page.
