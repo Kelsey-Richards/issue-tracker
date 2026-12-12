@@ -1,4 +1,6 @@
+
 import { useState } from 'react'
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ApiError, suggestSummary, acceptSummary } from '../api'
 import { useAuth } from '../auth/AuthContext'
@@ -16,6 +18,9 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Keep saved summaries collapsed until the user opens them.
+  const [expanded, setExpanded] = useState(false)
 
   const canSummarize =
     auth.status === 'signed-in' &&
@@ -54,6 +59,7 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
       const result = await acceptSummary(issue._id, suggestion)
       setSavedSummary(result)
       setSuggestion(null)
+      setExpanded(true)
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -74,27 +80,45 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
   return (
     <section className="flex min-w-0 flex-col gap-3">
       {currentSummary && (
-        <div className="rounded-lg border border-secondary/40 bg-accent p-4">
-          <h4 className="flex items-center gap-2 font-semibold text-accent-foreground">
-            <span aria-hidden="true">✦</span>
-            AI Summary
-          </h4>
+        <div className="rounded-lg border border-secondary/40 bg-accent p-3">
+          {/* Allow users to expand or collapse a saved summary. */}
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+            className="flex w-full items-center justify-between gap-2 rounded-md p-1 text-sm font-semibold text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <span className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              {expanded ? 'Hide AI Summary' : 'Show AI Summary'}
+            </span>
 
-          <p className="mt-3 break-words text-sm leading-relaxed">
-            {currentSummary.summary}
-          </p>
+            {expanded ? (
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
 
-          {currentSummary.keyPoints.length > 0 && (
-            <ul className="mt-3 list-disc space-y-1 break-words pl-5 text-sm leading-relaxed">
-              {currentSummary.keyPoints.map((point, index) => (
-                <li key={index}>{point}</li>
-              ))}
-            </ul>
+          {expanded && (
+            <div>
+              <p className="mt-3 break-words text-sm leading-relaxed">
+                {currentSummary.summary}
+              </p>
+
+              {currentSummary.keyPoints.length > 0 && (
+                <ul className="mt-3 list-disc space-y-1 break-words pl-5 text-sm leading-relaxed">
+                  {currentSummary.keyPoints.map((point, index) => (
+                    <li key={index}>{point}</li>
+                  ))}
+                </ul>
+              )}
+
+              <p className="mt-3 border-t border-secondary/30 pt-3 text-xs text-accent-foreground">
+                Accepted by {currentSummary.acceptedBy.fullName}
+              </p>
+            </div>
           )}
-
-          <p className="mt-3 border-t border-secondary/30 pt-3 text-xs text-accent-foreground">
-            Accepted by {currentSummary.acceptedBy.fullName}
-          </p>
         </div>
       )}
 
@@ -107,7 +131,7 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
           disabled={loading || saving}
           onClick={handleSummarize}
         >
-          <span aria-hidden="true">✦</span>
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
           {loading
             ? 'Generating summary...'
             : currentSummary
@@ -134,7 +158,7 @@ export function IssueSummary({ issue }: IssueSummaryProps) {
       {suggestion && canSummarize && (
         <div className="flex flex-col gap-3 rounded-lg border border-secondary/40 bg-accent p-4">
           <h4 className="flex items-center gap-2 font-semibold text-accent-foreground">
-            <span aria-hidden="true">✦</span>
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
             AI suggested summary
           </h4>
 
