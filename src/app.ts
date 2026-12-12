@@ -6,6 +6,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/logger.js";
 import issuesRouter from "./routes/issues.js";
 import triageRouter from "./routes/triage.js";
+import votesRouter from "./routes/votes.js";
 import { usersRouter } from "./routes/users.js";
 import path from "node:path";
 
@@ -33,6 +34,9 @@ app.use("/issues", requireAuth, issuesRouter);
 
 // Allow signed-in users to request AI suggestions
 app.use("/triage", requireAuth, triageRouter);
+
+// Require users to sign in before accessing voting routes
+app.use("/votes", requireAuth, votesRouter);
 
 // Require users to sign in before accessing user routes
 app.use("/users", requireAuth, usersRouter);

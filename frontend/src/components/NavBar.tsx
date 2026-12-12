@@ -1,9 +1,8 @@
-
 import { NavLink, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useAuth } from '../auth/AuthContext'
-import { hasRole } from '../auth/permissions'
+import { can, hasRole } from '../auth/permissions'
 import { authClient } from '../lib/authClient'
 
 function linkClass({ isActive }: { isActive: boolean }) {
@@ -13,6 +12,19 @@ function linkClass({ isActive }: { isActive: boolean }) {
       ? 'bg-muted font-medium'
       : 'text-muted-foreground hover:text-foreground',
   )
+}
+
+// Display role names in a more readable format.
+function formatRole(role: string | undefined) {
+  const labels: Record<string, string> = {
+    developer: 'Developer',
+    businessAnalyst: 'Business Analyst',
+    qualityAnalyst: 'Quality Analyst',
+    productManager: 'Product Manager',
+    technicalManager: 'Technical Manager',
+  }
+
+  return role ? labels[role] ?? 'No role yet' : 'No role yet'
 }
 
 // Show navigation options based on the current user's session.
@@ -57,11 +69,20 @@ export function NavBar() {
         </NavLink>
       )}
 
+      {/* Show voting navigation only to users with permission. */}
+      {auth.status === 'signed-in' &&
+        can(auth.user.role, 'vote:view') && (
+          <NavLink to="/top-voted" className={linkClass}>
+            Top Voted
+          </NavLink>
+        )}
+
+      {/* Display the signed-in user's name and formatted role. */}
       {auth.status === 'signed-in' && (
         <span className="px-2 text-sm text-muted-foreground">
           {auth.user.name}
           {hasRole(auth.user.role)
-            ? ` (${auth.user.role})`
+            ? ` (${formatRole(auth.user.role)})`
             : ' (no role yet)'}
         </span>
       )}
@@ -85,4 +106,3 @@ export function NavBar() {
     </nav>
   )
 }
-

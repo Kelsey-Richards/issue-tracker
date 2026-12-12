@@ -12,6 +12,7 @@ import { SignInPage } from './pages/SignInPage'
 import { SearchPage } from './pages/SearchPage'
 import { BoardPage } from './pages/Boardpage'
 import { DashboardPage } from './pages/DashboardPage'
+import { VotingPage } from './pages/VotingPage'
 
 
 // Display the BugHive header and navigation on every page.
@@ -98,6 +99,14 @@ function DashboardRoute() {
   return <DashboardPage onUnauthorized={handleExpired} />
 }
 
+// Connect the voting page to session handling.
+function VotingRoute() {
+  const handleExpired = useExpiredSession()
+
+  return <VotingPage onUnauthorized={handleExpired} />
+}
+
+
 export default function App() {
   return (
     <Routes>
@@ -110,6 +119,7 @@ export default function App() {
           <Route path="dashboard" element={<DashboardRoute />} />
           <Route path="edit/:id" element={<IssueEditPage />} />
           <Route path="board" element={<BoardRoute />} />
+          <Route path="top-voted" element={<VotingRoute />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
