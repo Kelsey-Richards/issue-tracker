@@ -193,11 +193,32 @@ describe('IssueSummary', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows a saved summary when the issue already has one', () => {
+  // Saved summaries should start collapsed.
+  it('keeps saved summaries collapsed by default', () => {
     renderSummary('developer', {
       ...issue,
       aiSummary: savedSummary,
     })
+
+    expect(
+      screen.getByRole('button', { name: 'Show AI Summary' }),
+    ).toHaveAttribute('aria-expanded', 'false')
+
+    expect(
+      screen.queryByText(savedSummary.summary),
+    ).not.toBeInTheDocument()
+  })
+
+  // Users can open and close a saved summary.
+  it('expands and collapses a saved summary', async () => {
+    renderSummary('developer', {
+      ...issue,
+      aiSummary: savedSummary,
+    })
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show AI Summary' }),
+    )
 
     expect(
       screen.getByText(savedSummary.summary),
@@ -206,6 +227,21 @@ describe('IssueSummary', () => {
     expect(
       screen.getByText('Accepted by Dana Dev'),
     ).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Hide AI Summary' }),
+    ).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Hide AI Summary' }),
+    )
+
+    expect(
+      screen.queryByText(savedSummary.summary),
+    ).not.toBeInTheDocument()
+
+    expect(suggestSummary).not.toHaveBeenCalled()
+    expect(acceptSummary).not.toHaveBeenCalled()
   })
 
   it('shows a friendly rate-limit message', async () => {
