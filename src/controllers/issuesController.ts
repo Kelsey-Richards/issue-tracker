@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import { Request, Response, NextFunction } from "express";
 import { Document, ObjectId } from "mongodb";
 
-import { getIssuesCollection } from "../db.js";
+import { getIssuesCollection, getVotesCollection } from "../db.js";
 import {
   CreateIssueInput,
   UpdateIssueInput,
@@ -198,7 +198,7 @@ export async function updateIssue(
   }
 }
 
-// Delete an issue
+// Delete an issue and its associated votes.
 export async function deleteIssue(
   req: Request,
   res: Response,
@@ -220,6 +220,11 @@ export async function deleteIssue(
     if (result.deletedCount === 0) {
       return res.status(404).json({ error: "Issue not found" });
     }
+
+    // Remove votes belonging to the deleted issue.
+    await getVotesCollection().deleteMany({
+      issueId: objectId,
+    });
 
     res.status(204).send();
   } catch (err) {

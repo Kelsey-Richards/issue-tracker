@@ -36,6 +36,18 @@ export const issueSchema = z.object({
   createdOn: z.string(),
 });
 
+// Describes a user who voted on an issue.
+export const voterSchema = userRefSchema.extend({
+  createdAt: z.string(),
+});
+
+// Adds voting information to an existing issue.
+export const rankedIssueSchema = issueSchema.extend({
+  voteCount: z.number().int().nonnegative(),
+  hasVoted: z.boolean(),
+  voters: z.array(voterSchema).optional(),
+});
+
 // Create TypeScript types from our Zod schemas.
 export type Status = z.infer<typeof statusSchema>;
 export type Priority = z.infer<typeof prioritySchema>;
@@ -43,3 +55,5 @@ export type Issue = z.infer<typeof issueSchema>;
 export type StatusFilter = Status | "all";
 export type SummarySuggestion = z.infer<typeof summarySuggestionSchema>;
 export type AiSummary = z.infer<typeof aiSummarySchema>;
+export type Voter = z.infer<typeof voterSchema>;
+export type RankedIssue = z.infer<typeof rankedIssueSchema>;

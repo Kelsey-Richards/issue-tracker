@@ -8,6 +8,7 @@ export const statement = {
   comment: ["create", "deleteAny"],
   testCase: ["create", "setResult"],
   timeLog: ["create"],
+  vote: ["view", "create", "deleteOwn", "deleteAny"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -18,28 +19,33 @@ export const roles = {
     issue: ["create", "summarize"],
     comment: ["create"],
     timeLog: ["create"],
+    vote: ["view", "create", "deleteOwn"],
   }),
 
   businessAnalyst: ac.newRole({
     issue: ["create", "classify", "close", "assign", "summarize"],
     comment: ["create"],
+    vote: ["view", "create", "deleteOwn"],
   }),
 
   qualityAnalyst: ac.newRole({
     issue: ["create", "summarize"],
     comment: ["create"],
     testCase: ["create", "setResult"],
+    vote: ["view", "create", "deleteOwn"],
   }),
 
   productManager: ac.newRole({
     issue: ["create", "assign", "summarize"],
     comment: ["create"],
+    vote: ["view", "create", "deleteOwn"],
   }),
 
   technicalManager: ac.newRole({
     issue: ["create", "assign", "delete", "summarize"],
     comment: ["create"],
     user: ["set-role"],
+    vote: ["view", "create", "deleteOwn", "deleteAny"],
   }),
 };
 

@@ -1,6 +1,17 @@
 import { z } from "zod";
-import { issueSchema, summarySuggestionSchema, aiSummarySchema } from "./types";
-import type { Issue, Status, SummarySuggestion, AiSummary } from "./types";
+import {
+  issueSchema,
+  summarySuggestionSchema,
+  aiSummarySchema,
+  rankedIssueSchema,
+} from "./types";
+import type {
+  Issue,
+  Status,
+  SummarySuggestion,
+  AiSummary,
+  RankedIssue,
+} from "./types";
 import type { CreateIssueInput } from "./schemas/issueForm";
 
 type FieldProblem = { path: string; message: string };
@@ -156,4 +167,29 @@ export async function acceptSummary(
   );
 
   return result.aiSummary;
+}
+
+// Get issues ranked by their total number of votes.
+export function listRankedIssues(): Promise<RankedIssue[]> {
+  return getJson("/votes", z.array(rankedIssueSchema));
+}
+
+// Add a vote for the signed-in user.
+export async function addVote(id: string): Promise<void> {
+  await send(`/votes/${id}`, { method: "POST" });
+}
+
+// Remove the signed-in user's own vote.
+export async function removeOwnVote(id: string): Promise<void> {
+  await send(`/votes/${id}`, { method: "DELETE" });
+}
+
+// Remove another user's vote with manager permission.
+export async function removeUserVote(
+  id: string,
+  userId: string,
+): Promise<void> {
+  await send(`/votes/${id}/users/${encodeURIComponent(userId)}`, {
+    method: "DELETE",
+  });
 }

@@ -16,3 +16,17 @@ export async function getUserRole(userId: string): Promise<string | undefined> {
 
   return user ? (user.role ?? "none") : undefined;
 }
+
+// Look up a voter's name in MongoDB.
+export async function getUserName(userId: string): Promise<string> {
+  if (!ObjectId.isValid(userId)) {
+    return "Unknown user";
+  }
+
+  const db = await getDb();
+  const user = await db.collection("user").findOne({
+    _id: new ObjectId(userId),
+  });
+
+  return user?.name ?? "Unknown user";
+}
