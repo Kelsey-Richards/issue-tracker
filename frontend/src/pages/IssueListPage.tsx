@@ -6,6 +6,7 @@ import { AddIssueForm } from '../components/AddIssueForm'
 import { IssueList } from '../components/IssueList'
 import { notify } from '../lib/notify'
 import type { Issue, Status } from '../types'
+import { ErrorAlert } from '../components/ErrorAlert'
 
 // Track whether issues are loading, failed, or loaded successfully.
 type LoadState =
@@ -148,9 +149,7 @@ export function IssueListPage({
 
       {/* Display errors from failed actions. */}
       {actionError && (
-        <p role="alert" className={alertClass}>
-          {actionError}
-        </p>
+        <ErrorAlert message={actionError} />
       )}
 
       {state.issues.length === 0 ? (

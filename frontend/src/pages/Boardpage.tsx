@@ -4,11 +4,12 @@ import { IssueCard } from '../components/IssueCard'
 import { notify } from '../lib/notify'
 import type { Issue, Status } from '../types'
 import { useExpiredSession } from '@/auth/useExpiredSession'
+import { ErrorAlert } from '../components/ErrorAlert'
 
-type Loadstate = 
-| { kind: 'loading' }
-| { kind: 'error'; message: string}
-| { kind: 'loaded'; issues: Issue[] }
+type Loadstate =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'loaded'; issues: Issue[] }
 
 type IssueBoardPageProps = {
   onSelect?: (id: string) => void
@@ -21,7 +22,7 @@ function messageFor(err: unknown): string {
 
 const alertClass = 'rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive'
 
-export function BoardPage({ onSelect, canChangeStatus = false}: IssueBoardPageProps) {
+export function BoardPage({ onSelect, canChangeStatus = false }: IssueBoardPageProps) {
   const handleExpired = useExpiredSession()
   const [state, setState] = useState<Loadstate>({ kind: 'loading' })
   const [actionError, setActionError] = useState<string | null>(null)
@@ -59,10 +60,10 @@ export function BoardPage({ onSelect, canChangeStatus = false}: IssueBoardPagePr
   }, [handleExpired])
 
   function replaceIssues(change: (issues: Issue[]) => Issue[]) {
-    setState((current) => current.kind === 'loaded' ? { kind: 'loaded', issues: change(current.issues)} : current)
+    setState((current) => current.kind === 'loaded' ? { kind: 'loaded', issues: change(current.issues) } : current)
   }
 
-    async function handleStatusChange(id: string, status: Status) {
+  async function handleStatusChange(id: string, status: Status) {
     setActionError(null)
 
     try {
@@ -119,9 +120,7 @@ export function BoardPage({ onSelect, canChangeStatus = false}: IssueBoardPagePr
       <h2 className="text-2xl font-bold">Board</h2>
 
       {actionError && (
-        <p role="alert" className={alertClass}>
-          {actionError}
-        </p>
+        <ErrorAlert message={actionError} />
       )}
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
