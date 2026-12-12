@@ -20,30 +20,42 @@ const priorityBadge = {
   high: 'destructive',
 } as const
 
+// Give each issue status its own color.
+const statusBadge = {
+  open: 'default',
+  'in-progress': 'outline',
+  closed: 'secondary',
+} as const
+
 export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCardProps) {
   const [confirming, setConfirming] = useState(false)
 
   return (
-    <article>
-      <Card>
-        <CardContent className="flex flex-col gap-3">
-          <h3 className="text-base font-medium">{issue.title}</h3>
+    <article className="h-full min-w-0">
+      <Card className="h-full border border-border shadow-sm transition-colors hover:border-primary/50">
+        <CardContent className="flex h-full min-w-0 flex-col gap-4">
+          <h3 className="break-words text-base font-semibold leading-snug">
+            {issue.title}
+          </h3>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>{issue.status}</Badge>
+            <Badge variant={statusBadge[issue.status]}>
+              {issue.status}
+            </Badge>
+
             <Badge variant={priorityBadge[issue.priority]}>
               Priority: {issue.priority}
             </Badge>
           </div>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="break-words text-sm text-muted-foreground">
             Reported by {issue.author.fullName}
           </p>
 
           {/* Show saved summaries and allow users to request new ones. */}
           <IssueSummary key={issue._id} issue={issue} />
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
             {onSelect && (
               <Button
                 type="button"
@@ -56,7 +68,7 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
             )}
 
             {onStatusChange && (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex flex-wrap items-center gap-2 text-sm">
                 Status
                 <NativeSelect
                   size="sm"
@@ -80,6 +92,7 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
                 type="button"
                 variant="ghost"
                 size="sm"
+                className="text-destructive"
                 onClick={() => setConfirming(true)}
               >
                 Delete
@@ -89,6 +102,7 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
             {onDelete && confirming && (
               <span className="flex flex-wrap items-center gap-2 text-sm">
                 <span>Delete this issue?</span>
+
                 <Button
                   type="button"
                   variant="destructive"
@@ -97,6 +111,7 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
                 >
                   Yes, delete
                 </Button>
+
                 <Button
                   type="button"
                   variant="outline"
