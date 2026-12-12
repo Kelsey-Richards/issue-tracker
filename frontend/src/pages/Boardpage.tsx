@@ -123,7 +123,7 @@ export function BoardPage({ onSelect, canChangeStatus = false }: IssueBoardPageP
         <ErrorAlert message={actionError} />
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-3">
 
         <section
           aria-labelledby="open-heading"
