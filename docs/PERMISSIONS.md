@@ -1,48 +1,99 @@
-# Permissions
+# BugHive Permissions
 
 ## Permission table
 
-| What a person does                           | Permission         | Dev | BA  | QA  | PM  | TM  | Why                               |
-| -------------------------------------------- | ------------------ | --- | --- | --- | --- | --- | --------------------------------- |
-| Read issues                                  | Any signed-in user |     |     |     |     |     | judgment                          |
-| Create an issue                              | issue:create       | ✔   | ✔   | ✔   | ✔   | ✔   | Req 3                             |
-| Add a comment                                | comment:create     | ✔   | ✔   | ✔   | ✔   | ✔   | Req 5                             |
-| Classify an issue                            | issue:classify     |     | ✔   |     |     |     | Req 6                             |
-| Close an issue                               | issue:close        |     | ✔   |     |     |     | Req 10                            |
-| Assign an issue                              | issue:assign       |     | ✔   |     | ✔   | ✔   | judgment                          |
-| Add a test case                              | testCase:create    |     |     | ✔   |     |     | Req 7                             |
-| Mark a test case passed or failed            | testCase:setResult |     |     | ✔   |     |     | Req 7                             |
-| Log hours worked on an issue                 | timeLog:create     | ✔   |     |     |     |     | Req 8                             |
-| Change someone's role                        | user:set-role      |     |     |     |     | ✔   | judgment                          |
-| Delete an issue                              | issue:delete       |     |     |     |     |     | Req 10                            |
-| Delete a comment                             | comment:deleteAny  |     |     |     |     |     | judgment                          |
-| Edit an issue's title, description, or steps | Any signed-in user |     |     |     |     |     | Note — only the author            |
-| Change an issue's priority                   | Any signed-in user |     |     |     |     |     | judgment — only the author        |
-| Move an issue to open or in-progress         | Any signed-in user |     |     |     |     |     | judgment — only the assigned user |
+Yes means the role has permission. A dash means the role does not have that permission.
+
+| What a person does                           | Permission         | Dev         | BA          | QA          | PM          | TM          | Why                      |
+| -------------------------------------------- | ------------------ | ----------- | ----------- | ----------- | ----------- | ----------- | ------------------------ |
+| Read issues                                  | Any signed-in user | Yes         | Yes         | Yes         | Yes         | Yes         | Judgment                 |
+| Create an issue                              | issue:create       | Yes         | Yes         | Yes         | Yes         | Yes         | Req 3                    |
+| Add a comment                                | comment:create     | Yes         | Yes         | Yes         | Yes         | Yes         | Req 5                    |
+| Classify an issue                            | issue:classify     | -           | Yes         | -           | -           | -           | Req 6                    |
+| Close an issue                               | issue:close        | -           | Yes         | -           | -           | -           | Req 10                   |
+| Assign an issue                              | issue:assign       | -           | Yes         | -           | Yes         | Yes         | Judgment                 |
+| Add a test case                              | testCase:create    | -           | -           | Yes         | -           | -           | Req 7                    |
+| Mark a test case passed or failed            | testCase:setResult | -           | -           | Yes         | -           | -           | Req 7                    |
+| Log hours worked on an issue                 | timeLog:create     | Yes         | -           | -           | -           | -           | Req 8                    |
+| Change someone's role                        | user:set-role      | -           | -           | -           | -           | Yes         | Judgment                 |
+| Delete an issue                              | issue:delete       | -           | -           | -           | -           | Yes         | Updated permission       |
+| Delete another person's comment              | comment:deleteAny  | -           | -           | -           | -           | -           | Judgment                 |
+| Edit an issue's title, description, or steps | Author only        | Conditional | Conditional | Conditional | Conditional | Conditional | Ownership                |
+| Change an issue's priority                   | Author only        | Conditional | Conditional | Conditional | Conditional | Conditional | Ownership                |
+| Move an issue to open or in-progress         | Assigned user only | Conditional | Conditional | Conditional | Conditional | Conditional | Ownership                |
+| Generate and accept an AI summary            | issue:summarize    | Yes         | Yes         | Yes         | Yes         | Yes         | Final project AI feature |
+| View ranked issues                           | vote:view          | Yes         | Yes         | Yes         | Yes         | Yes         | Final project wildcard   |
+| Vote on an issue                             | vote:create        | Yes         | Yes         | Yes         | Yes         | Yes         | Final project wildcard   |
+| Remove your own vote                         | vote:deleteOwn     | Yes         | Yes         | Yes         | Yes         | Yes         | Final project wildcard   |
+| Remove another person's vote                 | vote:deleteAny     | -           | -           | -           | -           | Yes         | Final project wildcard   |
+
+## Role abbreviations
+
+- Dev: Developer
+- BA: Business Analyst
+- QA: Quality Analyst
+- PM: Product Manager
+- TM: Technical Manager
 
 ## Ownership rules
 
-| Action                                       | Who, besides the role                                                                    | Which sentence says so |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------- |
-| Edit an issue's title, description, or steps | Only the issue's author                                                                  | Note                   |
-| Change an issue's priority                   | Only the issue's author                                                                  | judgment               |
-| Move an issue to open or in-progress         | Only the assigned user                                                                   | judgment               |
-| Assign an issue                              | The person receiving the issue must be a Developer, Business Analyst, or Quality Analyst | Req 4                  |
-| Add a test case                              | Only a Quality Analyst assigned to the issue                                             | Req 7 and Note         |
-| Mark a test case passed or failed            | Only a Quality Analyst assigned to the issue                                             | Req 7 and Note         |
-| Log hours worked                             | Only a Developer assigned to the issue                                                   | Req 8 and Note         |
-| Record fix information                       | Only a Developer assigned to the issue                                                   | Req 9 and Note         |
+Some actions require more than having the correct role. The backend also checks who created an issue or who is assigned to it.
+
+| Action                                       | Additional requirement                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Edit an issue's title, description, or steps | Only the issue's author                                                                  |
+| Change an issue's priority                   | Only the issue's author                                                                  |
+| Move an issue to open or in-progress         | Only the assigned user                                                                   |
+| Assign an issue                              | The person receiving the issue must be a Developer, Business Analyst, or Quality Analyst |
+| Add a test case                              | Only a Quality Analyst assigned to the issue                                             |
+| Mark a test case passed or failed            | Only a Quality Analyst assigned to the issue                                             |
+| Log hours worked                             | Only a Developer assigned to the issue                                                   |
+| Record fix information                       | Only a Developer assigned to the issue                                                   |
+| Remove your own vote                         | The vote must belong to the signed-in user                                               |
+| Change someone's role                        | Only a Technical Manager, and they cannot change their own role                          |
 
 ## Gaps and judgment calls
 
-- **Product Manager:** Product Managers can assign issues to team members. This helps organize work and make sure issues are handled by the right people. This is a judgment call because the requirements do not explain what Product Managers can do.
+- **Product Manager:** Product Managers can assign issues to team members. This helps organize work and make sure issues are handled by the right people.
 
-- **Technical Manager:** Technical Managers can assign issues and manage user roles. Only Technical Managers can give someone a role because allowing users to choose their own permissions would be a security risk.
+- **Technical Manager:** Technical Managers can assign issues, manage user roles, delete issues, and remove other users' votes. These additional permissions allow them to manage the workspace.
 
-- **Deleting issues:** No role can permanently delete issues. Requirement 10 says issue information must be kept indefinitely. Keeping issues also preserves their history.
+- **Deleting issues:** Technical Managers are the only role allowed to delete issues. When an issue is deleted, its associated votes are also removed.
 
-- **Assigning issues and deleting comments:** Business Analysts, Product Managers, and Technical Managers can assign issues. No role can delete someone else's comments because we want to preserve the issue's history. Requirement 5 does not specifically allow comment deletion.
+- **Closing issues:** Only Business Analysts can close issues. Other roles cannot close issues through the API.
+
+- **Deleting comments:** No role can delete another person's comments because we want to preserve the issue's history.
 
 - **Changing priority:** Only the person who created an issue can change its priority. This keeps editing permissions consistent with the rule that only the author may edit issue details.
 
-- **Users without roles:** A signed-in user without an assigned role can read issues but cannot create issues, add comments, change roles, or perform other restricted actions. A Technical Manager must assign them a role before they receive those permissions.
+## Registration and new accounts
+
+Users can create an account through the registration page using their name, email, and password.
+
+New accounts do not receive one of the five BugHive roles automatically. They can read issues but do not receive role-based permissions until a Technical Manager assigns them a role.
+
+Users cannot choose their own role during registration or promote themselves through the role assignment endpoint.
+
+## AI Issue Summarizer
+
+All five roles can generate and accept AI summaries.
+
+The AI generates a short summary and up to three key points based on the issue's title and description. Users can review, accept, or cancel the suggestion.
+
+The generated summary is not saved until the user accepts it. Accepted summaries are stored with information about who accepted them and when.
+
+## Issue Voting
+
+All five roles can view ranked issues, vote on issues, and remove their own votes.
+
+Each user can vote on an issue once. Votes are stored in MongoDB and remain after refreshing the page.
+
+Technical Managers have the additional ability to view voter names and remove other users' votes.
+
+## Permission enforcement
+
+The frontend uses the shared permission definitions to control which features and actions are available to users.
+
+The backend checks permissions and ownership rules before allowing protected actions. Unauthorized requests are rejected, even if someone attempts to bypass the frontend.
+
+The permission definitions are maintained in `src/permissions.ts`.
