@@ -2,9 +2,9 @@ import { z } from "zod";
 
 // Validates the information a client can send when creating an issue
 export const createIssueSchema = z.object({
-  title: z.string().min(1, "title is required"),
-  description: z.string().min(1, "description is required"),
-  stepsToReproduce: z.string().min(1, "stepsToReproduce is required"),
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  stepsToReproduce: z.string().min(1, "Steps to reproduce are required"),
   priority: z.enum(["low", "medium", "high"]),
 });
 
@@ -76,7 +76,7 @@ export const addTimeLogSchema = z.object({
   hoursWorked: z.number().positive("hoursWorked must be a positive number"),
 });
 
-export type AddTimeLogInput = z.infer<typeof addTimeLogSchema>
+export type AddTimeLogInput = z.infer<typeof addTimeLogSchema>;
 // Validates the issue ID for the time-log summary
 export const timeLogParamsSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid issue id"),
