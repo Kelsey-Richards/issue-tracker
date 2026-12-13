@@ -14,6 +14,7 @@ import { BoardPage } from './pages/Boardpage'
 import { DashboardPage } from './pages/DashboardPage'
 import { VotingPage } from './pages/VotingPage'
 import { LandingPage } from './pages/LandingPage'
+import { SignUpPage } from './pages/SignUpPage'
 
 // Display the BugHive branding and navigation on every page.
 function Layout() {
@@ -73,7 +74,7 @@ function ListRoute() {
       {/* Explain why accounts without a role cannot change issues. */}
       {!hasRole(role) && (
         <p className="mb-4 rounded-md border p-3 text-sm text-muted-foreground">
-          You are signed in, but your account has no role yet, so you can look but not change anything.
+          You are signed in, but your account has no role yet. You currently have read-only access. Contact your Technical Manager to have a role assigned to you.
         </p>
       )}
 
@@ -135,6 +136,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="welcome" element={<LandingPage />} />
         <Route path="sign-in" element={<SignInPage />} />
+        <Route path="sign-up" element={<SignUpPage />} />
 
         <Route element={<RequireAuth />}>
           <Route index element={<ListRoute />} />
