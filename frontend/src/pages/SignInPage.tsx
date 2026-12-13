@@ -197,6 +197,16 @@ export function SignInPage() {
           Sign in with Google
         </Button>
 
+        <p className="text-center text-sm text-muted-foreground">
+          Don't have an account?{' '}
+          <Link
+            to="/sign-up"
+            className="font-medium text-primary hover:underline"
+          >
+            Create an account
+          </Link>
+        </p>
+
         <Link
           to="/welcome"
           className="flex items-center justify-center gap-2 text-sm text-secondary hover:underline"
