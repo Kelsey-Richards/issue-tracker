@@ -95,7 +95,7 @@ export type SearchParams = {
 };
 
 // Build the search URL using only the filters provided.
-export function searchIssues(params: SearchParams): Promise<Issue[]> {
+function searchPath(params: SearchParams): string {
   const query = new URLSearchParams();
 
   for (const [key, value] of Object.entries(params)) {
@@ -105,7 +105,31 @@ export function searchIssues(params: SearchParams): Promise<Issue[]> {
   }
 
   const text = query.toString();
-  return getJson(text ? `/issues?${text}` : "/issues", z.array(issueSchema));
+  return text ? `/issues?${text}` : "/issues";
+}
+
+// Keep the original search function for existing callers.
+export function searchIssues(params: SearchParams): Promise<Issue[]> {
+  return getJson(searchPath(params), z.array(issueSchema));
+}
+
+// Request a page of issues along with the total number of matches.
+export async function searchIssuesWithTotal(params: SearchParams): Promise<{
+  issues: Issue[];
+  totalCount: number | null;
+}> {
+  const res = await send(searchPath(params), {
+    headers: { "X-Include-Total": "true" },
+  });
+
+  const issues = z.array(issueSchema).parse(await res.json());
+  const header = res.headers?.get("X-Total-Count");
+  const count = header == null ? NaN : Number(header);
+
+  return {
+    issues,
+    totalCount: Number.isSafeInteger(count) && count >= 0 ? count : null,
+  };
 }
 
 export function listBoardIssues(): Promise<Issue[]> {
