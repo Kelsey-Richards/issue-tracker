@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react'
-import { ApiError, createIssue, deleteIssue, listIssues, setStatus } from '../api'
+import { Plus, Minus, ChevronDown } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  ApiError,
+  createIssue,
+  deleteIssue,
+  searchIssues,
+  searchIssuesWithTotal,
+  setStatus,
+} from '../api'
 import type { IssueDraft } from '../api'
 import { AddIssueForm } from '../components/AddIssueForm'
 import { IssueList } from '../components/IssueList'
@@ -17,6 +26,9 @@ type ActionError = {
   issueId: string
   message: string
 }
+
+// The backend returns 20 issues per page by default.
+const ISSUE_BATCH_SIZE = 20
 
 // Use the same styling for all error messages.
 const alertClass =
@@ -46,14 +58,44 @@ export function IssueListPage({
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
   const [actionError, setActionError] = useState<ActionError | null>(null)
 
-  // Load issues from the API when the page opens.
+  // Keep the Add issue form collapsed on mobile by default.
+  const [showAddForm, setShowAddForm] = useState(false)
+
+  // Load all issues, including issues beyond the first 20.
   useEffect(() => {
     let ignore = false
 
     const load = async () => {
       try {
-        const issues = await listIssues()
-        if (!ignore) setState({ kind: 'loaded', issues })
+        const first = await searchIssuesWithTotal({})
+        const issues = [...first.issues]
+
+        // Load additional pages when more issues exist.
+        if (first.totalCount !== null) {
+          const totalPages = Math.ceil(
+            first.totalCount / ISSUE_BATCH_SIZE,
+          )
+
+          for (let page = 2; page <= totalPages; page++) {
+            if (ignore) return
+
+            const additionalIssues = await searchIssues({
+              page,
+              limit: ISSUE_BATCH_SIZE,
+            })
+
+            issues.push(...additionalIssues)
+          }
+        }
+
+        // Avoid displaying duplicate issue IDs.
+        const uniqueIssues = Array.from(
+          new Map(issues.map((issue) => [issue._id, issue])).values(),
+        )
+
+        if (!ignore) {
+          setState({ kind: 'loaded', issues: uniqueIssues })
+        }
       } catch (err) {
         if (ignore) return
 
@@ -96,11 +138,12 @@ export function IssueListPage({
     })
   }
 
-  // Create a new issue and add it to the list.
+  // Create a new issue and collapse the mobile form after success.
   async function handleAdd(draft: IssueDraft) {
     const created = await createIssue(draft)
     replaceIssues((issues) => [...issues, created])
     notify('Issue added')
+    setShowAddForm(false)
   }
 
   // Change an issue's status.
@@ -150,9 +193,44 @@ export function IssueListPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Only show the Add issue form if the role allows it. */}
-      {canCreate && <AddIssueForm onAdd={handleAdd} />}
+    <div className="flex min-w-0 flex-col gap-6">
+      {/* Only show creation controls if the role allows them. */}
+      {canCreate && (
+        <div className="flex min-w-0 flex-col gap-3">
+          {/* Show the expand/collapse button on mobile only. */}
+          <Button
+            type="button"
+            className="flex h-11 w-full justify-between sm:hidden"
+            aria-expanded={showAddForm}
+            aria-controls="add-issue-form"
+            onClick={() => setShowAddForm((current) => !current)}
+          >
+            <span className="flex items-center gap-2">
+              {showAddForm ? (
+                <Minus className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              )}
+
+              {showAddForm ? 'Hide issue form' : 'Create new issue'}
+            </span>
+
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${showAddForm ? 'rotate-180' : ''
+                }`}
+              aria-hidden="true"
+            />
+          </Button>
+
+          {/* Keep the form visible on desktop and preserve mobile drafts. */}
+          <div
+            id="add-issue-form"
+            className={showAddForm ? 'block min-w-0' : 'hidden min-w-0 sm:block'}
+          >
+            <AddIssueForm onAdd={handleAdd} />
+          </div>
+        </div>
+      )}
 
       {state.issues.length === 0 ? (
         <p className="text-sm text-muted-foreground">
