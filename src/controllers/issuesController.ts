@@ -26,7 +26,7 @@ function parseId(req: Request, res: Response): ObjectId | undefined {
   }
 }
 
-// List issues with filters, search, and sorting
+// List issues with filters, search, sorting, and an optional total count
 export async function listIssues(
   req: Request,
   res: Response,
@@ -46,6 +46,9 @@ export async function listIssues(
 
     const skip = (query.page - 1) * query.limit;
 
+    // Only calculate the total when the frontend requests it
+    const includeTotal = req.get("X-Include-Total") === "true";
+
     // Use Atlas Search when a keyword is provided
     if (query.q) {
       const pipeline: Document[] = [
@@ -64,6 +67,15 @@ export async function listIssues(
         pipeline.push({ $match: filter });
       }
 
+      // Count matching issues before applying pagination
+      if (includeTotal) {
+        const counts = await issues
+          .aggregate<{ total: number }>([...pipeline, { $count: "total" }])
+          .toArray();
+
+        res.setHeader("X-Total-Count", counts[0]?.total ?? 0);
+      }
+
       if (query.sort) {
         const descending = query.sort.startsWith("-");
         const field = descending ? query.sort.slice(1) : query.sort;
@@ -76,6 +88,12 @@ export async function listIssues(
       pipeline.push({ $skip: skip }, { $limit: query.limit });
 
       return res.json(await issues.aggregate(pipeline).toArray());
+    }
+
+    // Count matching issues without a keyword search
+    if (includeTotal) {
+      const total = await issues.countDocuments(filter);
+      res.setHeader("X-Total-Count", total);
     }
 
     // Regular filtering and sorting without keyword search
@@ -198,7 +216,7 @@ export async function updateIssue(
   }
 }
 
-// Delete an issue and its associated votes.
+// Delete an issue
 export async function deleteIssue(
   req: Request,
   res: Response,
@@ -221,10 +239,8 @@ export async function deleteIssue(
       return res.status(404).json({ error: "Issue not found" });
     }
 
-    // Remove votes belonging to the deleted issue.
-    await getVotesCollection().deleteMany({
-      issueId: objectId,
-    });
+    // Remove votes connected to the deleted issue
+    await getVotesCollection().deleteMany({ issueId: objectId });
 
     res.status(204).send();
   } catch (err) {

@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { Sparkles, ChevronDown } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { IssueSummary } from './IssueSummary'
 import { ErrorAlert } from './ErrorAlert'
+import { useAuth } from '../auth/AuthContext'
+import { can } from '../auth/permissions'
 import type { Issue, Status } from '../types'
 
 type IssueCardProps = {
@@ -37,6 +40,12 @@ export function IssueCard({
   actionError,
 }: IssueCardProps) {
   const [confirming, setConfirming] = useState(false)
+  const auth = useAuth()
+
+  // Check whether the signed-in user can generate AI summaries.
+  const canSummarize =
+    auth.status === 'signed-in' &&
+    can(auth.user.role, 'issue:summarize')
 
   return (
     <article className="h-full min-w-0">
@@ -60,8 +69,29 @@ export function IssueCard({
             Reported by {issue.author.fullName}
           </p>
 
-          {/* Show saved summaries and allow users to request new ones. */}
-          <IssueSummary key={issue._id} issue={issue} />
+          {/* Keep AI controls collapsed until the user opens them. */}
+          {(canSummarize || issue.aiSummary) && (
+            <details className="group rounded-lg border border-secondary/40 bg-accent">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg p-3 text-sm font-semibold text-accent-foreground [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2">
+                  <Sparkles
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  />
+                  AI Summary
+                </span>
+
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+
+              <div className="border-t border-secondary/30 p-3">
+                <IssueSummary key={issue._id} issue={issue} />
+              </div>
+            </details>
+          )}
 
           <div className="mt-auto flex flex-wrap items-center gap-2 border-t pt-3">
             {onSelect && (
@@ -78,19 +108,33 @@ export function IssueCard({
             {onStatusChange && (
               <label className="flex flex-wrap items-center gap-2 text-sm">
                 Status
+
                 <NativeSelect
                   size="sm"
                   value={issue.status}
                   onChange={(e) => {
                     const next = e.target.value
-                    if (next === 'open' || next === 'in-progress' || next === 'closed') {
+
+                    if (
+                      next === 'open' ||
+                      next === 'in-progress' ||
+                      next === 'closed'
+                    ) {
                       onStatusChange(issue._id, next)
                     }
                   }}
                 >
-                  <NativeSelectOption value="open">open</NativeSelectOption>
-                  <NativeSelectOption value="in-progress">in-progress</NativeSelectOption>
-                  <NativeSelectOption value="closed">closed</NativeSelectOption>
+                  <NativeSelectOption value="open">
+                    open
+                  </NativeSelectOption>
+
+                  <NativeSelectOption value="in-progress">
+                    in-progress
+                  </NativeSelectOption>
+
+                  <NativeSelectOption value="closed">
+                    closed
+                  </NativeSelectOption>
                 </NativeSelect>
               </label>
             )}
