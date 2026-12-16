@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { ApiError, createIssue, deleteIssue, listIssues, setStatus } from '../api'
 import type { IssueDraft } from '../api'
@@ -6,13 +5,18 @@ import { AddIssueForm } from '../components/AddIssueForm'
 import { IssueList } from '../components/IssueList'
 import { notify } from '../lib/notify'
 import type { Issue, Status } from '../types'
-import { ErrorAlert } from '../components/ErrorAlert'
 
 // Track whether issues are loading, failed, or loaded successfully.
 type LoadState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
   | { kind: 'loaded'; issues: Issue[] }
+
+// Remember which issue caused an error.
+type ActionError = {
+  issueId: string
+  message: string
+}
 
 // Use the same styling for all error messages.
 const alertClass =
@@ -40,7 +44,7 @@ export function IssueListPage({
   canDelete = true,
 }: IssueListPageProps) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<ActionError | null>(null)
 
   // Load issues from the API when the page opens.
   useEffect(() => {
@@ -79,14 +83,17 @@ export function IssueListPage({
     )
   }
 
-  // Handle API errors when changing or deleting issues.
-  function failAction(err: unknown) {
+  // Handle API errors and remember which issue caused the error.
+  function failAction(id: string, err: unknown) {
     if (err instanceof ApiError && err.status === 401 && onUnauthorized) {
       onUnauthorized()
       return
     }
 
-    setActionError(messageFor(err))
+    setActionError({
+      issueId: id,
+      message: messageFor(err),
+    })
   }
 
   // Create a new issue and add it to the list.
@@ -107,7 +114,7 @@ export function IssueListPage({
       )
       notify('Status updated')
     } catch (err) {
-      failAction(err)
+      failAction(id, err)
     }
   }
 
@@ -120,7 +127,7 @@ export function IssueListPage({
       replaceIssues((issues) => issues.filter((i) => i._id !== id))
       notify('Issue deleted')
     } catch (err) {
-      failAction(err)
+      failAction(id, err)
     }
   }
 
@@ -147,11 +154,6 @@ export function IssueListPage({
       {/* Only show the Add issue form if the role allows it. */}
       {canCreate && <AddIssueForm onAdd={handleAdd} />}
 
-      {/* Display errors from failed actions. */}
-      {actionError && (
-        <ErrorAlert message={actionError} />
-      )}
-
       {state.issues.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No issues yet. Add the first one.
@@ -162,6 +164,7 @@ export function IssueListPage({
           onSelect={onSelect}
           onStatusChange={canChangeStatus ? handleStatusChange : undefined}
           onDelete={canDelete ? handleDelete : undefined}
+          actionError={actionError}
         />
       )}
     </div>

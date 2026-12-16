@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { IssueSummary } from './IssueSummary'
+import { ErrorAlert } from './ErrorAlert'
 import type { Issue, Status } from '../types'
 
 type IssueCardProps = {
@@ -11,6 +12,7 @@ type IssueCardProps = {
   onSelect?: (id: string) => void
   onStatusChange?: (id: string, status: Status) => void
   onDelete?: (id: string) => void
+  actionError?: string
 }
 
 // Choose a different badge style based on the issue's priority.
@@ -27,7 +29,13 @@ const statusBadge = {
   closed: 'secondary',
 } as const
 
-export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCardProps) {
+export function IssueCard({
+  issue,
+  onSelect,
+  onStatusChange,
+  onDelete,
+  actionError,
+}: IssueCardProps) {
   const [confirming, setConfirming] = useState(false)
 
   return (
@@ -123,6 +131,11 @@ export function IssueCard({ issue, onSelect, onStatusChange, onDelete }: IssueCa
               </span>
             )}
           </div>
+
+          {/* Show failed actions directly on the affected issue. */}
+          {actionError && (
+            <ErrorAlert message={actionError} />
+          )}
         </CardContent>
       </Card>
     </article>

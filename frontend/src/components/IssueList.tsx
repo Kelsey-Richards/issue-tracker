@@ -8,6 +8,10 @@ type IssueListProps = {
   onSelect?: (id: string) => void
   onStatusChange?: (id: string, status: Status) => void
   onDelete?: (id: string) => void
+  actionError?: {
+    issueId: string
+    message: string
+  } | null
 }
 
 const filters: StatusFilter[] = ['all', 'open', 'in-progress', 'closed']
@@ -17,7 +21,13 @@ function isStatusFilter(value: string): value is StatusFilter {
   return filters.some((f) => f === value)
 }
 
-export function IssueList({ issues, onSelect, onStatusChange, onDelete }: IssueListProps) {
+export function IssueList({
+  issues,
+  onSelect,
+  onStatusChange,
+  onDelete,
+  actionError,
+}: IssueListProps) {
   const [filter, setFilter] = useState<StatusFilter>('all')
 
   function handleFilterChange(e: React.ChangeEvent<HTMLSelectElement>) {
@@ -66,6 +76,11 @@ export function IssueList({ issues, onSelect, onStatusChange, onDelete }: IssueL
                 onSelect={onSelect}
                 onStatusChange={onStatusChange}
                 onDelete={onDelete}
+                actionError={
+                  actionError?.issueId === issue._id
+                    ? actionError.message
+                    : undefined
+                }
               />
             </li>
           ))}
